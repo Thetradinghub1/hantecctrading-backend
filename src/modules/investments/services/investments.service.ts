@@ -52,6 +52,7 @@ export class InvestmentsService {
         const profit = this.floatingProfit(investment, quote.price);
         return {
             ...investment,
+            side: investment.side,
             ticker: investment.category,
             currentMarketPrice: quote.price,
             priceUpdatedAt: quote.fetchedAt,

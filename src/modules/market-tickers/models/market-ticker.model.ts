@@ -6,7 +6,6 @@ import type { BaseModel } from '../../../common/models/base.model';
 export enum MarketTickerCategory {
     FOREX = 'FOREX',
     XAUUSD = 'XAUUSD',
-    XAGUSD = 'XAGUSD',
     ELITE_1 = 'ELITE 1',
     COMMODITIES = 'Commodities',
 }
@@ -23,7 +22,6 @@ export function toMarketCategory(value: unknown): MarketTickerCategory | undefin
     if (exact) return exact;
     const k = v.toUpperCase().replace(/[^A-Z]/g, '');
     if (k.startsWith('XAU') || k === 'GOLD') return MarketTickerCategory.XAUUSD;
-    if (k.startsWith('XAG') || k === 'SILVER') return MarketTickerCategory.XAGUSD;
     if (/OIL|WTI|BRENT|COMMOD/.test(k)) return MarketTickerCategory.COMMODITIES;
     const fiat = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'AUD', 'CAD', 'NZD'];
     if (k.length === 6 && fiat.includes(k.slice(0, 3)) && fiat.includes(k.slice(3))) return MarketTickerCategory.FOREX;
