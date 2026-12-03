@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from './infrastructure/database/database.module';
-import { SeedModule } from './infrastructure/seed/seed.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CardsModule } from './modules/cards/cards.module';
@@ -16,6 +15,6 @@ import { TransactionsModule } from './modules/transactions/transactions.module';
 import { UsersModule } from './modules/users/users.module';
 import { WalletsModule } from './modules/wallets/wallets.module';
 import { WithdrawalsModule } from './modules/withdrawals/withdrawals.module';
-@Module({ imports: [DatabaseModule, SeedModule, AuthModule, HealthModule, UsersModule, DashboardModule, WalletsModule, DepositsModule, CardsModule, WithdrawalsModule, InvestmentPlansModule, InvestmentsModule, MarketTickersModule, ExpertTradersModule, CopyTradingModule, TransactionsModule, AdminModule] })
+@Module({ imports: [DatabaseModule, AuthModule, HealthModule, UsersModule, DashboardModule, WalletsModule, DepositsModule, CardsModule, WithdrawalsModule, InvestmentPlansModule, InvestmentsModule, MarketTickersModule, ExpertTradersModule, CopyTradingModule, TransactionsModule, AdminModule] })
 export class AppModule {
 }

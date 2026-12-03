@@ -10,10 +10,10 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "start:prod": "node dist/main.js",
-    "admin:create": "tsx src/scripts/create-admin.ts",
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "seed:demo": "tsx src/scripts/seed-demo.ts",
+    "seed": "tsx src/scripts/seed.ts",
+    "seed:reset": "tsx src/scripts/seed.ts --reset",
     "test:architecture": "npm run build && node --test test/architecture.test.cjs"
   },
   "dependencies": {
