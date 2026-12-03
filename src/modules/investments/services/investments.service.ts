@@ -46,9 +46,17 @@ export class InvestmentsService {
     }
 
     async toResponse(investment: InvestmentModel) {
-        const quote = investment.exitPrice === undefined
-            ? await this.marketData.quote(investment.category)
-            : { price: investment.exitPrice, fetchedAt: investment.settledAt ?? investment.updatedAt ?? investment.openedAt };
+        let quote: { price: number; fetchedAt: Date | string };
+        if (investment.exitPrice !== undefined) {
+            quote = { price: investment.exitPrice, fetchedAt: investment.settledAt ?? investment.updatedAt ?? investment.openedAt };
+        } else {
+            try {
+                quote = await this.marketData.quote(investment.category);
+            } catch {
+                // Unknown or inactive category: fall back to the entry price instead of failing the whole dashboard.
+                quote = { price: investment.entryPrice, fetchedAt: investment.updatedAt ?? investment.openedAt };
+            }
+        }
         const profit = this.floatingProfit(investment, quote.price);
         return {
             ...investment,
