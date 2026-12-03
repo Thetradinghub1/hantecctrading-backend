@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { randomUUID } from 'node:crypto';
 import type { ClientSession } from 'mongodb';
 import type { Actor } from '../../../common/interfaces/actor.interface';
-import { Asset, display, move, units, unitsFromUsd, usdCents } from '../../../common/utils/money.util';
+import { Asset, USD_WALLET, display, move, units, unitsFromUsd, usdCents } from '../../../common/utils/money.util';
 import { newRow, now } from '../../../common/utils/record.util';
 import { DatabaseService } from '../../../infrastructure/database/database.service';
 import type { TransactionModel } from '../../transactions/models/transaction.model';
@@ -29,9 +29,11 @@ export class WalletsService {
      * USD balance. The preferred asset is used first, then USDT, ETH and BTC.
      * Throws if the combined available balance does not cover the amount.
      */
-    async planFunding(s: ClientSession, userId: string, preferred: Asset, usdCentsAmount: bigint) {
+    async planFunding(s: ClientSession, userId: string, _preferred: Asset, usdCentsAmount: bigint) {
         const rows = await this.db.c<WalletModel>('wallets').find({ userId }, { session: s }).toArray();
-        const order: Asset[] = [preferred, ...(['USDT', 'ETH', 'BTC'] as const).filter(a => a !== preferred)];
+        // Money is only ever drawn from the single USD wallet, so the amount removed is exactly the amount asked
+        // for. `_preferred` (the coin picked by the user) is only a label and is ignored.
+        const order: Asset[] = [USD_WALLET];
         const plan: { asset: Asset; units: bigint }[] = [];
         let remaining = usdCentsAmount;
         for (const asset of order) {

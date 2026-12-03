@@ -13,7 +13,6 @@ import type { WalletModel } from '../../wallets/models/wallet.model';
 import { MarketDataService } from '../../../infrastructure/market-data/market-data.service';
 import type { WithdrawalModel } from '../../withdrawals/models/withdrawal.model';
 import { WalletsService } from '../../wallets/services/wallets.service';
-import { transactionKindLabel } from '../../transactions/utils/kind.util';
 
 const walletNames: Record<Asset, string> = { BTC: 'Bitcoin', ETH: 'Ethereum', USDT: 'USDT' };
 const walletNetworks: Record<Asset, string> = { BTC: 'BTC', ETH: 'ERC20', USDT: 'TRC20' };
@@ -86,13 +85,12 @@ export class DashboardService {
 
     /** One authenticated-user payload for the complete dashboard screen. */
     async allDashboardData(a: Actor) {
-        const [base, walletRows, pendingDeposits, pendingWithdrawals, marketSnapshot, ledgerTransactions] = await Promise.all([
+        const [base, walletRows, pendingDeposits, pendingWithdrawals, marketSnapshot] = await Promise.all([
             this.dashboardData(a),
             this.db.c<WalletModel>('wallets').find({ userId: a.id }).toArray(),
             this.db.c<DepositModel>('deposits').find({ userId: a.id, status: 'pending' }).toArray(),
             this.db.c<WithdrawalModel>('withdrawals').find({ userId: a.id, status: 'pending' }).toArray(),
             this.marketData.marketPrices().then(data => ({ available: true as const, data })).catch(() => ({ available: false as const, data: null })),
-            this.db.c('transactions').find({ userId: a.id }).sort({ createdAt: -1 }).limit(20).toArray(),
         ]);
 
         const walletTotals = walletRows.reduce((totals, wallet) => {
@@ -122,19 +120,22 @@ export class DashboardService {
         const pendingWithdrawalAmount = roundUsd(pendingWithdrawals.reduce((sum, withdrawal) =>
             sum + Number(withdrawal.amountUSD ?? usdAmount(withdrawal.amount, withdrawal.asset)), 0));
 
-        const recentActivity = [
-            ...base.transactions,
-            ...ledgerTransactions.map((transaction: any) => ({
-                id: transaction._id,
-                type: transactionKindLabel(transaction.kind),
-                operation: transaction.operation,
-                asset: transaction.asset,
+        // Recent activity is built from the real deposit and withdrawal requests only, so each one
+        // appears once, in USD, with its true status (pending, approved or rejected). Internal wallet
+        // ledger rows (reservations, releases, wallet credits) are bookkeeping and are not listed here.
+        const recentActivity = base.transactions
+            .filter((transaction: any) => transaction.status !== 'draft')
+            .map((transaction: any) => ({
+                id: transaction.id,
+                type: transaction.type,
+                asset: transaction.cryptoType,
+                amountUSD: transaction.amount,
                 amount: transaction.amount,
                 status: transaction.status,
                 createdAt: transaction.createdAt,
-                reference: transaction.reference,
-            })),
-        ].sort((left: any, right: any) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()).slice(0, 20);
+                reference: transaction.id,
+            }))
+            .slice(0, 20);
         return {
             mode: 'simulation' as const,
             currency: 'USD' as const,

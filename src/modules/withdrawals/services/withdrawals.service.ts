@@ -10,6 +10,7 @@ import {
   parseUsdCents,
   formatUsd,
   unitsFromUsd,
+  USD_WALLET,
 } from "../../../common/utils/money.util";
 import { newRow, now } from "../../../common/utils/record.util";
 import { DatabaseService } from "../../../infrastructure/database/database.service";
@@ -46,10 +47,12 @@ export class WithdrawalsService {
     });
     await this.db.tx(async (session) => {
       // Withdrawals draw on the shared USD balance: the chosen asset first, then the user's other wallets.
+      // Withdrawals come out of the single USD balance, so exactly the requested amount is removed.
+      // The coin on the request is only a label.
       const funding = await this.walletService.planFunding(
         session,
         actor.id,
-        input.asset,
+        USD_WALLET,
         cents,
       );
       for (const part of funding) {

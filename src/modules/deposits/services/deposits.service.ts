@@ -3,7 +3,7 @@ import type { Filter } from 'mongodb';
 import type { Actor } from '../../../common/interfaces/actor.interface';
 import type { Row } from '../../../common/models/base.model';
 import { addAccountNames, type AccountNameUser } from '../../../common/utils/account-names.util';
-import { display, networks, parseUsdCents, formatUsd, unitsFromUsd } from '../../../common/utils/money.util';
+import { display, networks, parseUsdCents, formatUsd, unitsFromUsd, USD_WALLET } from '../../../common/utils/money.util';
 import { newRow, now } from '../../../common/utils/record.util';
 import { MailService } from '../../../infrastructure/mail/mail.service';
 import { DatabaseService } from '../../../infrastructure/database/database.service';
@@ -49,8 +49,12 @@ export class DepositsService {
                 throw new ConflictException('Deposit is not pending');
             const status: DepositModel['status'] = action === 'approve' ? 'approved' : 'rejected'; await this.db.c('deposits').updateOne({ _id: id, status: 'pending' }, { $set: { status, reviewedBy: a.id, reviewedAt: now(), reason: reason || '' } }, { session: s });
             if (action === 'approve') {
-                const n = this.walletService.money(r.amount, r.asset);
-                await this.walletService.changeWallet(s, r.userId, r.asset, { available: n }, `deposit:${id}:approve`, 'demo_deposit', id, n);
+                // Credit the exact USD amount to the single USD balance (USD_WALLET) so the
+                // balance goes up by precisely what was requested. The coin on the deposit is only a label.
+                if (!r.amountUSD)
+                    throw new BadRequestException('Deposit has no USD amount');
+                const n = this.walletService.money(r.amountUSD, USD_WALLET);
+                await this.walletService.changeWallet(s, r.userId, USD_WALLET, { available: n }, `deposit:${id}:approve`, 'demo_deposit', id, n);
             }
             await this.auditService.audit(a, 'deposit.' + action, id, s);
             return { ...r, status };

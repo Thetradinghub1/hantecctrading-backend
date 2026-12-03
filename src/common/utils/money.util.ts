@@ -1,5 +1,11 @@
 export const assets = ['BTC', 'ETH', 'USDT'] as const;
 export type Asset = typeof assets[number];
+/**
+ * The user's balance is a single USD amount. It is stored in this one wallet (1 unit = 1 USD, so there is
+ * no conversion and no rounding). The coin chosen on a deposit or withdrawal is only a label and never
+ * decides which wallet is credited or debited.
+ */
+export const USD_WALLET: Asset = 'USDT';
 export const scales: Record<Asset, number> = { BTC: 8, ETH: 18, USDT: 6 };
 export const networks = { BTC: 'Bitcoin Native', ETH: 'Ethereum (ERC20)', USDT: 'TRON (TRC20)' } as const;
 export function units(value: string, asset: Asset): bigint {
