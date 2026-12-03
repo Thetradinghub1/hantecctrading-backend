@@ -53,6 +53,7 @@ export class DatabaseService implements OnModuleDestroy {
             const seedPrices: Record<MarketTickerCategory, number> = {
                 [MarketTickerCategory.FOREX]: 3214.37,
                 [MarketTickerCategory.XAUUSD]: 3487.62,
+                [MarketTickerCategory.BTCUSD]: 3485.31,
                 [MarketTickerCategory.ELITE_1]: 3891.45,
                 [MarketTickerCategory.COMMODITIES]: 3712.83,
             };
