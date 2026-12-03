@@ -26,7 +26,7 @@ async function run() {
             { legacyName: 'Elite ', name: 'ELITE 1', durationDays: 7, roiPercent: 10.5, minAmountUSD: 0, maxAmountUSD: 100000, assets: ['XAUUSD'], ticker: 'XAUUSD', side: 'BUY' as const, isActive: true },
             { legacyName: 'Gold ', name: 'Gold', durationDays: 21, roiPercent: 28.25, minAmountUSD: 25000, maxAmountUSD: 80000, assets: ['Crypto', 'Oil', 'Gold'], ticker: 'ELITE 1', side: 'BUY' as const, isActive: true },
             { legacyName: 'Pro ', name: 'Pro IV', durationDays: 30, roiPercent: 35, minAmountUSD: 100000, maxAmountUSD: 500000, assets: ['Diversified Portfolio'], ticker: 'Commodities', side: 'BUY' as const, isActive: true },
-            { legacyName: 'Silver ', name: 'Silver', durationDays: 5, roiPercent: 15.25, minAmountUSD: 0, maxAmountUSD: 12000, assets: ['XAUUSD', 'ETHUSD', 'GBPUSD'], ticker: 'BTCUSD', side: 'BUY' as const, isActive: true },
+            { legacyName: 'Silver ', name: 'Silver', durationDays: 5, roiPercent: 15.25, minAmountUSD: 0, maxAmountUSD: 12000, assets: ['BTCUSD', 'ETHUSD', 'GBPUSD'], ticker: 'BTCUSD', side: 'BUY' as const, isActive: true },
         ];
         for (const { legacyName, ...plan } of plans) {
             const existing = await db.c('plans').findOne({ name: { $in: [plan.name, legacyName] } });

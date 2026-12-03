@@ -145,7 +145,7 @@ export class DatabaseService implements OnModuleDestroy {
                 { name: 'ELITE 1', roiPercent: 10.5, durationDays: 7, minAmountUSD: 0, maxAmountUSD: 100000, assets: ['XAUUSD'], ticker: MarketTickerCategory.XAUUSD },
                 { name: 'Gold', roiPercent: 28.25, durationDays: 21, minAmountUSD: 25000, maxAmountUSD: 80000, assets: ['Crypto', 'Oil', 'Gold'], ticker: MarketTickerCategory.COMMODITIES },
                 { name: 'Pro IV', roiPercent: 35, durationDays: 30, minAmountUSD: 100000, maxAmountUSD: 500000, assets: ['Diversified Portfolio'], ticker: MarketTickerCategory.COMMODITIES },
-                { name: 'Silver', roiPercent: 15.25, durationDays: 5, minAmountUSD: 0, maxAmountUSD: 12000, assets: ['XAUUSD', 'ETHUSD', 'GBPUSD'], ticker: MarketTickerCategory.XAUUSD },
+                { name: 'Silver', roiPercent: 15.25, durationDays: 5, minAmountUSD: 0, maxAmountUSD: 12000, assets: ['BTCUSD', 'ETHUSD', 'GBPUSD'], ticker: MarketTickerCategory.BTCUSD },
             ];
             for (const plan of planSeeds) {
                 if (await this.c('plans').findOne({ name: plan.name })) continue;
