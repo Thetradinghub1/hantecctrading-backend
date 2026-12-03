@@ -49,7 +49,6 @@ export class DatabaseService implements OnModuleDestroy {
             // Seed all five investment-plan market categories in the requested
             // 3,000–3,900 range, with decimals. Existing prices outside that range are reseeded
             // once; prices already in range (including admin edits) are preserved
-            // on subsequent restarts.
             const seedPrices: Record<MarketTickerCategory, number> = {
                 [MarketTickerCategory.FOREX]: 3214.37,
                 [MarketTickerCategory.XAUUSD]: 3487.62,
@@ -127,6 +126,7 @@ export class DatabaseService implements OnModuleDestroy {
                         if (existing[key] === undefined || existing[key] === null) {
                             missingFields[key] = value;
                         }
+                        // jojij?
                     }
                     if (existing.active === undefined) missingFields.active = true;
                     if (existing.mode === undefined) missingFields.mode = 'simulation';
